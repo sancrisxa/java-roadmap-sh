@@ -11,15 +11,25 @@ public class OrderDiscountCalculator {
         boolean clienteVip = false;
         boolean cupomValido = false;
         int quantidadeProdutos = 0;
-        String formatoPagamento = "PIX";
+        String formatoPagamento = "";
         boolean pedidoAtivo = false;
         final BigDecimal DESCONTO_500 = BigDecimal.valueOf(0.1);
         final BigDecimal DESCONTO_200 = BigDecimal.valueOf(0.05);
         final BigDecimal DESCONTO_VIP = BigDecimal.valueOf(0.05);
         final BigDecimal DESCONTO_CUPOM = BigDecimal.valueOf(0.05);
-        BigDecimal valorFinal = BigDecimal.ZERO;
+        final BigDecimal DESCONTO_PIX = BigDecimal.valueOf(0.02);
+        final String PIX = "PIX";
+        final String CARTAO = "CARTAO";
+        double descontoFinal = 0.00;
 
-    
+        formatoPagamento = PIX;
+        pedidoAtivo = true;
+        valorPedido = BigDecimal.valueOf(600);
+        cupomValido = false;
+        clienteVip = false;
+        quantidadeProdutos = 1;
+        BigDecimal valorTotalPedido = valorPedido.multiply(BigDecimal.valueOf(quantidadeProdutos));
+        BigDecimal valorTotalComDesconto = BigDecimal.ZERO;
 
         if (valorPedido.compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Valor do pedido não pode ser negativo");
@@ -29,35 +39,41 @@ public class OrderDiscountCalculator {
             throw new IllegalArgumentException("Quantidade de produtos não pode ser negativa");
         }
 
-        pedidoAtivo = true;
-
         if (pedidoAtivo == false) {
             throw new IllegalArgumentException("Formato de pagamento não pode ser nulo ou vazio");
         }
-        valorPedido = BigDecimal.valueOf(200);
-        quantidadeProdutos = 2;
 
-        BigDecimal valorTotalPedido = valorPedido.multiply(BigDecimal.valueOf(quantidadeProdutos));
-        
         if (valorTotalPedido.compareTo(BigDecimal.valueOf(500)) > 0) {
-            valorFinal = valorTotalPedido.subtract(valorTotalPedido.multiply(DESCONTO_500));
-
+            descontoFinal += DESCONTO_500.doubleValue();
         }
 
          if (valorTotalPedido.compareTo(BigDecimal.valueOf(200)) > 0) {
-            valorFinal = valorTotalPedido.subtract(valorTotalPedido.multiply(DESCONTO_200));
-
+            descontoFinal += DESCONTO_200.doubleValue();
         }
 
         if (clienteVip) {
-            valorFinal = valorTotalPedido.subtract(valorTotalPedido.multiply(DESCONTO_VIP));
+            descontoFinal += DESCONTO_VIP.doubleValue();
         }
 
         if (cupomValido) {
-            valorFinal = valorTotalPedido.subtract(valorTotalPedido.multiply(DESCONTO_CUPOM));
+            descontoFinal += DESCONTO_CUPOM.doubleValue();
         }
 
-        System.out.println("Valor final do pedido: " + valorFinal);
+        if (formatoPagamento.equals(PIX)) {
+            descontoFinal += DESCONTO_PIX.doubleValue();
+        }
+
+    
+        if (descontoFinal > 0.20) {
+            valorTotalComDesconto = valorTotalPedido.multiply(BigDecimal.valueOf(1 - 0.20));
+        } else {
+            valorTotalComDesconto = valorTotalPedido.multiply(BigDecimal.valueOf(1 - descontoFinal));
+        }
+       
+        System.out.println("Situação do pedido: " + pedidoAtivo); 
+        System.out.println("Valor sem desconto: " + valorPedido.multiply(BigDecimal.valueOf(quantidadeProdutos)));
+        System.out.println("valor com desconto: " + valorTotalComDesconto);
+        System.out.println("Desconto final do pedido: " + descontoFinal);
 
     }
 
